@@ -2,6 +2,6 @@
   "name": "hadiya-gifts-backend",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node --env-file=.env server.mjs" },
-  "engines": { "node": ">=22" }
+  "scripts": { "start": "node --env-file-if-exists=.env server.mjs" },
+  "engines": { "node": ">=22.9" }
 }
