@@ -10,7 +10,7 @@ if (!PASSWORD || PASSWORD.length < 10) {
   console.error("Set ADMIN_PASSWORD (10+ characters) in backend/.env");
   process.exit(1);
 }
-const ORIGINS = (process.env.SITE_ORIGIN || "http://localhost:3000").split(",");
+const ORIGINS = (process.env.SITE_ORIGIN || "http://localhost:3000,https://hadiya-gifts.vercel.app").split(",");
 const SECRET = randomBytes(32);
 const ADMIN = join(import.meta.dirname, "..", "admin");
 
