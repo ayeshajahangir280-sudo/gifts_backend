@@ -10,7 +10,9 @@ if (!PASSWORD || PASSWORD.length < 10) {
   console.error("Set ADMIN_PASSWORD (10+ characters) in backend/.env");
   process.exit(1);
 }
-const ORIGINS = (process.env.SITE_ORIGIN || "http://localhost:3000,https://hadiya-gifts.vercel.app").split(",");
+const ORIGINS = (process.env.SITE_ORIGIN || "http://localhost:3000,https://giftsadmin.vercel.app,https://giftsfrontend.vercel.app")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""));
 const SECRET = randomBytes(32);
 const ADMIN = join(import.meta.dirname, "..", "admin");
 
@@ -146,7 +148,8 @@ createServer(async (req, res) => {
     if (ORIGINS.includes(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Vary", "Origin");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     }
     if (req.method === "OPTIONS") return res.writeHead(204).end();
     if (path === "/api/catalog") {

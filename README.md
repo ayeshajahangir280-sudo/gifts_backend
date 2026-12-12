@@ -12,7 +12,7 @@ to change when moving to a database.
 
 ## Going live
 - Host this folder and `admin/` together on a server with a persistent disk (not Vercel).
-- Use HTTPS. The website uses `https://gift.stride-events.net` as its production backend URL by default; override it with `NEXT_PUBLIC_API_URL` if needed. On the backend host, set `SITE_ORIGIN` to your website origin for CORS (comma-separate multiple origins). The default and example include localhost and `https://hadiya-gifts.vercel.app`.
+- Use HTTPS. The admin panel and website use `https://gift.stride-events.net` as the backend URL. On the backend host, set `SITE_ORIGIN` to the frontend origins allowed by CORS (comma-separate multiple origins). The default and example include localhost, `https://giftsadmin.vercel.app`, and `https://giftsfrontend.vercel.app`.
 - Behind a proxy, the order and login limits apply to the proxy address; adjust `limit()` if needed.
 
 ## Product photos
