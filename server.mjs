@@ -105,7 +105,7 @@ async function admin(req, res, path) {
   const [, , , kind, id] = path.split("/"); // /api/admin/<kind>/<id>
   if (kind === "data") return json(res, db);
   if (kind === "file") return sendFile(res, PRIVATE_DIR, id);
-  const list = { products: db.products, designs: db.designs, fonts: db.fonts, orders: db.orders }[kind];
+  const list = { products: db.products, designs: db.designs, fonts: db.fonts, orders: db.orders, items: db.items }[kind];
   if (!list) throw new Bad("Not found", 404);
   const item = list.find((x) => x.id === id);
   if (req.method === "DELETE") {
@@ -116,6 +116,18 @@ async function admin(req, res, path) {
   if (kind === "orders") {
     if (!item || !["new", "confirmed", "printing", "delivered", "cancelled"].includes(b.status)) throw new Bad("Invalid status");
     item.status = b.status;
+  } else if (kind === "items") {
+    if (item) item.active = !!b.active;
+    else {
+      const product = db.products.find((p) => p.id === b.product)?.id;
+      const theme = str(b.theme, 40).replace(/[^a-z0-9_]/gi, "");
+      const number = Math.round(num(b.number, 1, 9999));
+      if (!product || !theme) throw new Bad("Unknown product folder");
+      const newId = `${product}-${theme}-${number}`;
+      const entry = { id: newId, product, theme, number, image: await saveFile(b.image, PUBLIC_DIR), active: true };
+      const at = db.items.findIndex((x) => x.id === newId); // importing again replaces the picture
+      if (at < 0) db.items.push(entry); else db.items[at] = entry;
+    }
   } else if (kind === "products") {
     const p = item || { id: randomUUID(), template: null, photo: null, area: { x: 300, y: 300, w: 400, h: 400 } };
     p.name = str(b.name, 60); p.price = num(b.price, 0, 100000); p.active = !!b.active;
@@ -154,7 +166,7 @@ createServer(async (req, res) => {
     if (req.method === "OPTIONS") return res.writeHead(204).end();
     if (path === "/api/catalog") {
       const db = read(), on = (x) => x.active;
-      return json(res, { products: db.products.filter(on), designs: db.designs.filter(on), fonts: db.fonts.filter(on), motifs: db.motifs });
+      return json(res, { products: db.products.filter(on), designs: db.designs.filter(on), fonts: db.fonts.filter(on), items: db.items.filter(on), motifs: db.motifs });
     }
     if (path === "/api/orders" && req.method === "POST") return json(res, await createOrder(req), 201);
     if (path === "/api/login" && req.method === "POST") {

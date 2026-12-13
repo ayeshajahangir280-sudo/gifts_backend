@@ -10,6 +10,7 @@ const FILE = join(DATA, "db.json");
 if (!existsSync(FILE)) writeFileSync(FILE, readFileSync(join(import.meta.dirname, "seed.json")));
 let db = JSON.parse(readFileSync(FILE, "utf8"));
 
+db.items ||= []; // ready-made product pictures, imported in the admin panel
 export const read = () => db;
 export function write() {
   writeFileSync(FILE + ".tmp", JSON.stringify(db));
